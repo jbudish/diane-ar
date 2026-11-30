@@ -1,0 +1,9 @@
+{"note":"Drop a 360 photo (equirectangular JPG, 2:1) into the photos/ folder and put its file name here. When you stand in that room, the photo replaces the plain sky outside the windows. 'turn' rotates it (degrees).",
+ "spots":[
+  {"id":"great","room":"Great room","file":null,"turn":0},
+  {"id":"kitchen","room":"Kitchen","file":null,"turn":0},
+  {"id":"master","room":"Master bedroom","file":null,"turn":0},
+  {"id":"bedroom","room":"Bedroom 3 (over garage, lake)","file":null,"turn":0},
+  {"id":"stair","room":"Stairs","file":null,"turn":0},
+  {"id":"frontdoor","room":"Foyer","file":null,"turn":0}
+ ]}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>5001 Diane – Design D walkthrough</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe0ee;font-family:-apple-system,Helvetica,Arial,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#c:active{cursor:grabbing}
+#bar{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 6px) 6px 6px;display:flex;flex-wrap:wrap;gap:6px;
+  justify-content:center;pointer-events:none;z-index:3}
+#bar button{pointer-events:auto;font-size:15px;font-weight:600;min-height:42px;padding:0 12px;border:0;border-radius:21px;
+  background:rgba(255,255,255,.92);color:#123;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#bar button.alt{background:rgba(30,60,90,.88);color:#fff}
+#bar button:active{transform:scale(.96)}
+#info{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 40px);z-index:3;
+  background:rgba(0,0,0,.62);color:#fff;padding:8px 16px;border-radius:14px;font-size:19px;font-weight:600;white-space:nowrap;text-align:center;pointer-events:none}
+#info small{display:block;font-size:13px;font-weight:500;opacity:.85}
+#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);text-align:center;color:#fff;font-size:14px;
+  text-shadow:0 1px 3px #000;pointer-events:none;z-index:3}
+#joy{position:fixed;left:calc(env(safe-area-inset-left) + 22px);bottom:calc(env(safe-area-inset-bottom) + 34px);width:130px;height:130px;border-radius:50%;
+  background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.7);z-index:4;display:none;touch-action:none}
+#knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 1px 5px rgba(0,0,0,.4)}
+body.touch #joy{display:block}
+body.touch #info{left:auto;right:12px;transform:none}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:#234;background:#e6eef4;z-index:9}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div id="bar">
+ <button data-go="door">Front door</button><button data-go="great">Great room</button><button data-go="kitchen">Kitchen</button>
+ <button data-go="stairtop">Stair top</button><button data-go="master">Master</button><button data-go="bed" id="bedbtn">Bedrooms</button>
+ <button data-go="front">Outside front</button><button data-go="lake">Outside lake</button>
+ <button class="alt" data-go="up">▲ Up</button><button class="alt" data-go="down">▼ Down</button><button class="alt" data-go="reset">Reset</button>
+ <button class="alt" id="eye">Eye 5'6"</button>
+</div>
+<div id="info">Loading…</div>
+<div id="hint"></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="load">Loading the house…</div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module" src="app.js?v=2"></script>
+</body></html>

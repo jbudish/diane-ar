@@ -8,12 +8,12 @@ const S=Math.PI;
 const SPOTS={
  door:    {p:[62.3,47.6,0],   yaw:0,   name:'Front door'},
  great:   {p:[76.0,51.0,0],   yaw:0,   name:'Great room'},
- kitchen: {p:[56.0,38.0,0],   yaw:0,   name:'Kitchen'},
- stairtop:{p:[50.4,43.2,F2H], yaw:S,   name:'Stair top'},
- master:  {p:[60.5,36.5,F2H], yaw:0,   name:'Master'},
+ kitchen: {p:[58.6,36.2,0],   yaw:0,   name:'Kitchen'},
+ stairtop:{p:[54.3,42.4,F2H], yaw:S,   name:'Stair top'},
+ master:  {p:[56.6,34.6,F2H], yaw:0,   name:'Master'},
  front:   {p:[62.3,98,GR],    yaw:0,   name:'Outside front'},
  lake:    {p:[58.0,-32,GR],   yaw:S,   name:'Outside lake'},
- down:    {p:[54.2,41.0,0],   yaw:S,   name:'Floor 1 stair'},
+ down:    {p:[50.46,41.6,0],  yaw:S,   name:'Floor 1 stair'},
 };
 const BEDS=[{p:[18.6,29.5,F2H],yaw:0,name:'Bedroom 3 (lake)'},{p:[19.0,42.5,F2H],yaw:S,name:'Bedroom 1 (street)'},
             {p:[41.5,42.5,F2H],yaw:S,name:'Bedroom 2 (street)'},{p:[30.3,29.5,F2H],yaw:0,name:'Office'}];
@@ -63,6 +63,9 @@ const MAT={
  roof:L({color:'#26272a'}), seam:L({color:'#3a3a3e'}), fascia:L({color:'#151515'}), cedar:L({color:'#b5713a'}), black:L({color:'#141414'}),
  glass:new THREE.MeshBasicMaterial({color:'#cfe6f0',transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide}),
  wood:L({color:'#9a6234'}), glulam:L({color:'#6b4522'}),
+ door:L({color:'#e9e3d6'}), sofa:L({color:'#55585d'}), table:L({color:'#c9a878'}), bedding:L({color:'#f6f4ef'}), dark:L({color:'#1b1b1d'}), cloth:L({color:'#8f98a6'}),
+ cabinet:L({color:'#bdb3a3'}), counter:L({color:'#f3f1ec'}), fixture:L({color:'#fbfbf9'}), appl:L({color:'#a9aeb2'}), reveal:L({color:'#5d5850'}),
+ skyglass:new THREE.MeshBasicMaterial({color:'#cfe6f0',transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide}),
 };
 // ---------------------------------------------------------------- outdoors
 const outdoor=new THREE.Group(); scene.add(outdoor);
@@ -70,6 +73,8 @@ const outdoor=new THREE.Group(); scene.add(outdoor);
   const sh=new THREE.Shape(); sh.moveTo(-400,-67); sh.lineTo(400,-67); sh.lineTo(400,400); sh.lineTo(-400,400); sh.closePath();
   const a=P(12.3,13.45,0),b=P(16.5,20.1,0); const hole=new THREE.Path();
   hole.moveTo(a.x,a.z);hole.lineTo(a.x,b.z);hole.lineTo(b.x,b.z);hole.lineTo(b.x,a.z);hole.closePath(); sh.holes.push(hole);
+  { const a2=P(52.6,43.93,0),b2=P(56.2,53.92,0); const h2=new THREE.Path();   // basement stair (west stair run, Floor 1)
+    h2.moveTo(a2.x,a2.z);h2.lineTo(a2.x,b2.z);h2.lineTo(b2.x,b2.z);h2.lineTo(b2.x,a2.z);h2.closePath(); sh.holes.push(h2); }
   const geo=new THREE.ShapeGeometry(sh); geo.rotateX(Math.PI/2);  // shape y -> world z
   const g=new THREE.Mesh(geo,L({color:'#7d9a5c',side:THREE.DoubleSide})); g.name='ground'; outdoor.add(g);
 }
@@ -90,15 +95,15 @@ lake.rotation.x=-Math.PI/2; lake.position.set(0,-0.35,-67-750); outdoor.add(lake
 }
 // ---------------------------------------------------------------- house
 let walk=[], up=[], coll=[], rooms=[], info={};
-const WALK=new Set(['floor','stair','concrete','wood']), UP=new Set(['ceiling','ceiling2','beam','stair','roof','cedar','fascia','glulam','wood']);
+const WALK=new Set(['floor','stair','concrete','wood']), UP=new Set(['ceiling','ceiling2','beam','stair','roof','cedar','fascia','glulam','wood','skyglass','black']);
 const loader=new GLTFLoader();
 const ready=Promise.all([
-  new Promise((res,rej)=>loader.load('house.glb?v=1',res,undefined,rej)),
-  fetch('house.json?v=1').then(r=>r.json()),
+  new Promise((res,rej)=>loader.load('house.glb?v=4',res,undefined,rej)),
+  fetch('house.json?v=4').then(r=>r.json()),
   fetch('photos.json').then(r=>r.json()).catch(()=>({spots:[]})),
 ]).then(([gltf,j,ph])=>{
   gltf.scene.traverse(o=>{ if(!o.isMesh) return; const n=o.name.replace(/_\d+$/,'');
-    o.material=MAT[n]||MAT.wall; if(n==='glass'||n==='guard') o.renderOrder=2;
+    o.material=MAT[n]||MAT.wall; if(n==='glass'||n==='guard'||n==='skyglass') o.renderOrder=2;
     if(WALK.has(n)) walk.push(o); if(UP.has(n)) up.push(o); });
   scene.add(gltf.scene); walk.push(outdoor.children[0]);
   coll=j.coll; rooms=j.rooms; info=j; PHOTOS=ph.spots||[];
@@ -113,7 +118,7 @@ const pl={pos:new THREE.Vector3(),feet:0,vy:0,yaw:0,pitch:0,last:'door'};
 const RAD=0.24, STEP=0.42, SPEED=1.25;
 function go(k){
   let s;
-  if(k==='bed'){bedIdx=(bedIdx+1)%BEDS.length;s=BEDS[bedIdx];document.getElementById('bedbtn').textContent='Bedrooms ›';}
+  if(k==='bed'){bedIdx=(bedIdx+1)%BEDS.length;s=BEDS[bedIdx];document.getElementById('bedbtn').textContent=(Math.min(innerWidth,innerHeight)<600?'Beds ›':'Bedrooms ›');}
   else if(k==='up'){s=SPOTS.stairtop;k='stairtop';}
   else if(k==='reset'){return go(pl.last==='bed'?'bedagain':pl.last);}
   else if(k==='bedagain'){s=BEDS[Math.max(0,bedIdx)];k='bed';}
@@ -125,7 +130,7 @@ function go(k){
   const f=floorAt(pl.pos.x,pl.feet+0.3,pl.pos.z); if(f!==null) pl.feet=f;
   pl.smooth=pl.feet; readout(true);
 }
-window.__go=go; window.__pl=pl;
+window.__go=go; window.__pl=pl; window.__three={scene,camera,THREE};
 const rc=new THREE.Raycaster(); const DOWN=new THREE.Vector3(0,-1,0), UPV=new THREE.Vector3(0,1,0);
 function floorAt(x,yTop,z){ rc.set(new THREE.Vector3(x,yTop,z),DOWN); rc.far=40; const h=rc.intersectObjects(walk,false); return h.length?h[0].point.y:null; }
 function ceilAt(x,y,z){ rc.set(new THREE.Vector3(x,y,z),UPV); rc.far=30; const h=rc.intersectObjects(up,false); return h.length?h[0].point.y:null; }
@@ -158,7 +163,9 @@ joy.addEventListener('pointerup',jend); joy.addEventListener('pointercancel',jen
 function jmove(e){const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-65)/50,y=(e.clientY-r.top-65)/50;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m;}
   jv.x=x;jv.y=y;knob.style.left=(40+x*45)+'px';knob.style.top=(40+y*45)+'px';}
 document.querySelectorAll('#bar button[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-document.getElementById('eye').addEventListener('click',e=>{eyeI=(eyeI+1)%3;eye=EYES[eyeI][0];e.target.textContent='Eye '+EYES[eyeI][1];readout(true);});
+const SMALL=Math.min(innerWidth,innerHeight)<600;
+if(SMALL) document.querySelectorAll('#bar button[data-s]').forEach(b=>b.textContent=b.dataset.s);
+document.getElementById('eye').addEventListener('click',e=>{eyeI=(eyeI+1)%3;eye=EYES[eyeI][0];e.target.textContent=(SMALL?'Eye ':'Eye ')+EYES[eyeI][1];readout(true);});
 // ---------------------------------------------------------------- readout
 const fi=m=>{const n=Math.round(m/0.0254);return `${Math.floor(n/12)}'${n%12}"`;};
 let lastRead=0, curRoom='';

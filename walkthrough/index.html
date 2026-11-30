@@ -15,6 +15,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe0ee;font-family:-a
   background:rgba(255,255,255,.92);color:#123;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 #bar button.alt{background:rgba(30,60,90,.88);color:#fff}
 #bar button:active{transform:scale(.96)}
+@media (max-width:600px),(max-height:500px){#bar{gap:4px;padding:calc(env(safe-area-inset-top) + 4px) 4px 4px}
+ #bar button{font-size:12.5px;min-height:31px;padding:0 8px;border-radius:16px}}
 #info{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 40px);z-index:3;
   background:rgba(0,0,0,.62);color:#fff;padding:8px 16px;border-radius:14px;font-size:19px;font-weight:600;white-space:nowrap;text-align:center;pointer-events:none}
 #info small{display:block;font-size:13px;font-weight:500;opacity:.85}
@@ -30,10 +32,10 @@ body.touch #info{left:auto;right:12px;transform:none}
 <body>
 <canvas id="c"></canvas>
 <div id="bar">
- <button data-go="door">Front door</button><button data-go="great">Great room</button><button data-go="kitchen">Kitchen</button>
- <button data-go="stairtop">Stair top</button><button data-go="master">Master</button><button data-go="bed" id="bedbtn">Bedrooms</button>
- <button data-go="front">Outside front</button><button data-go="lake">Outside lake</button>
- <button class="alt" data-go="up">▲ Up</button><button class="alt" data-go="down">▼ Down</button><button class="alt" data-go="reset">Reset</button>
+ <button data-go="door" data-s="Door">Front door</button><button data-go="great" data-s="Great rm">Great room</button><button data-go="kitchen">Kitchen</button>
+ <button data-go="stairtop" data-s="Stairs">Stair top</button><button data-go="master">Master</button><button data-go="bed" id="bedbtn" data-s="Beds">Bedrooms</button>
+ <button data-go="front" data-s="Out front">Outside front</button><button data-go="lake" data-s="Out lake">Outside lake</button>
+ <button class="alt" data-go="up" data-s="▲">▲ Up</button><button class="alt" data-go="down" data-s="▼">▼ Down</button><button class="alt" data-go="reset">Reset</button>
  <button class="alt" id="eye">Eye 5'6"</button>
 </div>
 <div id="info">Loading…</div>
@@ -41,5 +43,5 @@ body.touch #info{left:auto;right:12px;transform:none}
 <div id="joy"><div id="knob"></div></div>
 <div id="load">Loading the house…</div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=4"></script>
 </body></html>

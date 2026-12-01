@@ -14,6 +14,7 @@ const SPOTS={
  front:   {p:[62.3,98,GR],    yaw:0,   name:'Outside front'},
  lake:    {p:[58.0,-32,GR],   yaw:S,   name:'Outside lake'},
  down:    {p:[50.46,41.6,0],  yaw:S,   name:'Floor 1 stair'},
+ bsmt:    {p:[75.5,41.6,-(10+5.25/12)], yaw:S, name:'Basement'},   // v14
 };
 const BEDS=[{p:[18.6,29.5,F2H],yaw:0,name:'Bedroom 3 (lake)'},{p:[19.0,42.5,F2H],yaw:S,name:'Bedroom 1 (street)'},
             {p:[41.5,42.5,F2H],yaw:S,name:'Bedroom 2 (street)'},{p:[30.3,29.5,F2H],yaw:0,name:'Office'}];
@@ -73,8 +74,9 @@ const outdoor=new THREE.Group(); scene.add(outdoor);
   const sh=new THREE.Shape(); sh.moveTo(-400,-67); sh.lineTo(400,-67); sh.lineTo(400,400); sh.lineTo(-400,400); sh.closePath();
   const a=P(12.3,13.45,0),b=P(16.5,20.1,0); const hole=new THREE.Path();
   hole.moveTo(a.x,a.z);hole.lineTo(a.x,b.z);hole.lineTo(b.x,b.z);hole.lineTo(b.x,a.z);hole.closePath(); sh.holes.push(hole);
-  { const a2=P(52.6,43.93,0),b2=P(56.2,53.92,0); const h2=new THREE.Path();   // basement stair (west stair run, Floor 1)
-    h2.moveTo(a2.x,a2.z);h2.lineTo(a2.x,b2.z);h2.lineTo(b2.x,b2.z);h2.lineTo(b2.x,a2.z);h2.closePath(); sh.holes.push(h2); }
+  { // v14: hole = basement outline (the ground sits 1" under the basement ceiling)
+    const B=[[12.3,51.7],[48.1,51.7],[48.1,52.05],[48.2,52.05],[48.2,54.1],[56.55,54.1],[56.55,49.09],[68.15,49.09],[68.15,49.3],[68.2,49.3],[68.2,58.8],[83.55,58.8],[83.55,20.3],[68.15,20.3],[68.15,22.15],[67.8,22.15],[67.8,22.3],[46.7,22.3],[46.7,22.15],[44.05,22.15],[44.05,20.3],[12.3,20.3]];
+    const h2=new THREE.Path(); B.forEach(([x,y],i)=>{const q=P(x,y,0); if(i) h2.lineTo(q.x,q.z); else h2.moveTo(q.x,q.z);}); h2.closePath(); sh.holes.push(h2); }
   const geo=new THREE.ShapeGeometry(sh); geo.rotateX(Math.PI/2);  // shape y -> world z
   const g=new THREE.Mesh(geo,L({color:'#7d9a5c',side:THREE.DoubleSide})); g.name='ground'; outdoor.add(g);
 }
@@ -98,8 +100,8 @@ let walk=[], up=[], coll=[], rooms=[], info={};
 const WALK=new Set(['floor','stair','concrete','wood']), UP=new Set(['ceiling','ceiling2','beam','stair','roof','cedar','fascia','glulam','wood','skyglass','black']);
 const loader=new GLTFLoader();
 const ready=Promise.all([
-  new Promise((res,rej)=>loader.load('house.glb?v=4',res,undefined,rej)),
-  fetch('house.json?v=4').then(r=>r.json()),
+  new Promise((res,rej)=>loader.load('house.glb?v=14',res,undefined,rej)),
+  fetch('house.json?v=14').then(r=>r.json()),
   fetch('photos.json').then(r=>r.json()).catch(()=>({spots:[]})),
 ]).then(([gltf,j,ph])=>{
   gltf.scene.traverse(o=>{ if(!o.isMesh) return; const n=o.name.replace(/_\d+$/,'');
@@ -169,7 +171,7 @@ document.getElementById('eye').addEventListener('click',e=>{eyeI=(eyeI+1)%3;eye=
 // ---------------------------------------------------------------- readout
 const fi=m=>{const n=Math.round(m/0.0254);return `${Math.floor(n/12)}'${n%12}"`;};
 let lastRead=0, curRoom='';
-function roomAt(x,z,feet){ const fl=(feet>info.F1+(info.F2-info.F1)*0.7)?'Floor 2':'Floor 1';
+function roomAt(x,z,feet){ const fl=(feet>info.F1+(info.F2-info.F1)*0.7)?'Floor 2':(feet<info.F1-1.2?'Basement':'Floor 1');
   for(const r of rooms){ if(r.floor===fl&&x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1) return [r.name,fl]; } return ['Outside',feet<info.F1-0.2?'':fl]; }
 function readout(force){
   const now=performance.now(); if(!force&&now-lastRead<180) return; lastRead=now;
@@ -214,7 +216,7 @@ function frame(t){
     const fl=floorAt(pl.pos.x,pl.feet+STEP,pl.pos.z);
     if(fl!==null&&fl>=pl.feet-0.02){ pl.feet=fl; pl.vy=0; }
     else { pl.vy-=9.8*dt; pl.feet+=pl.vy*dt; if(fl!==null&&pl.feet<fl){pl.feet=fl;pl.vy=0;} }
-    if(pl.feet<-6) go('reset');
+    if(pl.feet<-4.5) go('reset');
     pl.smooth+=(pl.feet-pl.smooth)*Math.min(1,dt*10);
     camera.position.set(pl.pos.x,pl.smooth+eye,pl.pos.z); camera.rotation.set(pl.pitch,pl.yaw,0);
     readout(false);
